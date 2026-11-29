@@ -74,6 +74,7 @@ export const person = {
     dribbble: "https://dribbble.com/nitheeshdr",
     website: "https://nitheeshdr.in",
     crunchbase: "https://www.crunchbase.com/person/nitheesh-rajendran",
+    googleScholar: "https://scholar.google.com/citations?user=e9v1xSgAAAAJ",
     wikidata: "https://www.wikidata.org/wiki/Q140500455",
     // Google Knowledge Panel: its permanent kgmid URL and its share link; setups.works and naazhi.app list the same two.
     knowledgePanel: "https://www.google.com/search?kgmid=/g/11mvs7d_hp",

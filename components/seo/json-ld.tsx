@@ -235,6 +235,7 @@ export function personSchema() {
       person.links.dribbble,
       person.links.wikidata,
       person.links.crunchbase,
+      person.links.googleScholar,
       person.links.knowledgePanel,
       person.links.knowledgePanelShare,
       // His founder profile on the company site (its ProfilePage, Person @id
