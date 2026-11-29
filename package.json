@@ -26,7 +26,7 @@
     "matter-js": "^0.20.0",
     "mongodb": "^7.5.0",
     "motion": "^12.23.26",
-    "next": "16.1.1",
+    "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "nodemailer": "^9.0.5",
     "ogl": "^1.0.11",
@@ -37,19 +37,21 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4",
     "@types/matter-js": "^0.20.2",
-    "@types/node": "^20",
+    "@types/node": "^24",
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.1",
+    "eslint-config-next": "^16.4.6",
     "prettier": "^3.7.4",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "^8.2.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "wrangler": "^4.169.1"
   }
 }
