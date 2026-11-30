@@ -14,10 +14,11 @@ export function Awards(): ReactNode {
         Awards &amp; Recognition
       </h3>
       <div className="flex flex-col gap-3">
-        {person.awards.map((award) => (
+        {person.awards.map((award, index) => (
           <div
             key={award.title}
-            className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 flex flex-col gap-4 rounded-4xl border p-5 sm:flex-row sm:p-6"
+            id={`award-${index}`}
+            className="border-foreground/5 bg-foreground/2 dark:bg-foreground/5 flex scroll-mt-24 flex-col gap-4 rounded-4xl border p-5 sm:flex-row sm:p-6"
           >
             <CertificateCta
               title={award.title}

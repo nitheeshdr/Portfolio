@@ -94,6 +94,30 @@ export function organizationSchema() {
 }
 
 /**
+ * One Certification node per award — each `@id` points at the matching
+ * `id="award-N"` anchor actually rendered in `components/about/awards.tsx`,
+ * so the structured data correlates with real, visible, linkable content
+ * instead of a fragment nothing on the page answers to.
+ */
+function awardCertifications() {
+  return person.awards.map((a, i) => ({
+    "@type": "Certification" as const,
+    "@id": `${siteConfig.url}/about#award-${i}`,
+    name: a.title,
+    about: "Responsible security disclosure",
+    dateCreated: a.dateISO,
+    image: resolveUrl(a.image),
+    url: `${siteConfig.url}/about#award-${i}`,
+    issuedBy: {
+      "@type": "GovernmentOrganization",
+      name: a.issuer,
+      url: a.issuerUrl,
+      logo: resolveUrl(a.issuerLogo),
+    },
+  }));
+}
+
+/**
  * The Person node — the entity Google's Knowledge Panel resolves against.
  * Alternate names, alumni identifiers, and the knowledge-panel share link
  * are all included so this page reconciles with the existing panel rather
@@ -123,7 +147,15 @@ export function personSchema() {
       width: 1500,
       height: 1500,
     },
-    worksFor: { "@id": ORG_ID },
+    // Inline (not just an `@id` pointer) — Google/validators parse each
+    // `<script>` block independently and won't follow a bare @id into a
+    // sibling graph node, even within the same `@graph`.
+    worksFor: {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: person.company.name,
+      url: person.company.url,
+    },
     alumniOf: {
       "@type": "CollegeOrUniversity",
       name: person.education.school,
@@ -144,21 +176,7 @@ export function personSchema() {
           sameAs: person.education.sameAs,
         },
       },
-      ...person.awards.map((a, i) => ({
-        "@type": "Certification" as const,
-        "@id": `${siteConfig.url}/about#award-${i}`,
-        name: a.title,
-        about: "Responsible security disclosure",
-        dateCreated: a.dateISO,
-        image: resolveUrl(a.image),
-        url: `${siteConfig.url}/about#awards`,
-        issuedBy: {
-          "@type": "GovernmentOrganization",
-          name: a.issuer,
-          url: a.issuerUrl,
-          logo: resolveUrl(a.issuerLogo),
-        },
-      })),
+      ...awardCertifications(),
     ],
     hasOccupation: [
       {
@@ -192,7 +210,12 @@ export function personSchema() {
         addressCountry: "IN",
       },
     },
-    affiliation: { "@id": ORG_ID },
+    affiliation: {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: person.company.name,
+      url: person.company.url,
+    },
     homeLocation: { "@type": "Place", name: person.homeLocation },
     workLocation: { "@type": "Place", name: person.location },
     nationality: { "@type": "Country", name: "India" },
@@ -245,6 +268,13 @@ export function personSchema() {
   };
 }
 
+/** Minimal inline Person stub — reused everywhere a WebSite/WebPage-level node
+ * points at the Person, so that node is fully self-describing even when a
+ * validator reads this `<script>` block in isolation. */
+function personStub() {
+  return { "@type": "Person" as const, "@id": PERSON_ID, name: person.name, url: siteConfig.url };
+}
+
 /** WebSite node — publisher points at the Person, since this is his personal site. */
 export function websiteSchema() {
   return {
@@ -254,12 +284,15 @@ export function websiteSchema() {
     name: siteConfig.name,
     description: siteConfig.description,
     inLanguage: "en",
-    publisher: { "@id": PERSON_ID },
-    creator: { "@id": PERSON_ID },
-    copyrightHolder: { "@id": PERSON_ID },
-    about: { "@id": PERSON_ID },
+    publisher: personStub(),
+    creator: personStub(),
+    copyrightHolder: personStub(),
+    about: personStub(),
     hasPart: SITE_NAV_ITEMS.map((item) => ({
+      "@type": "SiteNavigationElement" as const,
       "@id": `${siteConfig.url}${item.path}#navitem`,
+      name: item.name,
+      url: `${siteConfig.url}${item.path}`,
     })),
   };
 }
@@ -344,8 +377,12 @@ export function aboutPageSchema() {
     inLanguage: "en",
     breadcrumb: { "@id": `${url}#breadcrumb` },
     isPartOf: { "@id": WEBSITE_ID },
-    about: { "@id": PERSON_ID },
-    mainEntity: { "@id": PERSON_ID },
+    // Full Person inlined here too (same `@id` as the homepage's), not just a
+    // bare reference — this is the page where the awards/credentials are
+    // actually displayed, so their structured data needs to live here, not
+    // only on the homepage's own `<script>` block.
+    about: personSchema(),
+    mainEntity: personSchema(),
   };
 }
 
@@ -781,6 +818,10 @@ export function blogPostSchema(post: BlogPostSchemaInput) {
       logo: {
         "@type": "ImageObject",
         url: `${siteConfig.url}${person.company.logo}`,
+        // Google requires explicit dimensions on the publisher logo (min
+        // 112x112); these are this PNG's real, current dimensions.
+        width: 180,
+        height: 180,
       },
     },
     ...(post.coverImage ? { image: post.coverImage } : {}),
@@ -790,8 +831,11 @@ export function blogPostSchema(post: BlogPostSchemaInput) {
     ...(relatedAwards.length
       ? {
           award: relatedAwards.map(({ award }) => award.title),
-          mentions: relatedAwards.map(({ index }) => ({
+          mentions: relatedAwards.map(({ award, index }) => ({
+            "@type": "Certification" as const,
             "@id": `${siteConfig.url}/about#award-${index}`,
+            name: award.title,
+            url: `${siteConfig.url}/about#awards`,
           })),
         }
       : {}),
@@ -801,7 +845,19 @@ export function blogPostSchema(post: BlogPostSchemaInput) {
       name: `${person.name} — Blog`,
       url: `${siteConfig.url}/blog`,
     },
-    mainEntityOfPage: { "@id": webPageId },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": webPageId,
+      url: pageUrl,
+      name: post.title,
+    },
+  };
+
+  const articleStub = {
+    "@type": "BlogPosting" as const,
+    "@id": postId,
+    headline: post.title,
+    url: pageUrl,
   };
 
   const webPage = {
@@ -811,8 +867,8 @@ export function blogPostSchema(post: BlogPostSchemaInput) {
     name: post.title,
     description: post.excerpt,
     isPartOf: { "@id": WEBSITE_ID },
-    about: { "@id": postId },
-    mainEntity: { "@id": postId },
+    about: articleStub,
+    mainEntity: articleStub,
   };
 
   return [blogPosting, webPage];
