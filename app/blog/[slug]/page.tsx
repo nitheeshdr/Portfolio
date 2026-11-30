@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CertificateCta } from "@/components/shared/certificate-cta";
+import { ResumeDownloadCta } from "@/components/shared/resume-download-cta";
 import { ContactCard } from "@/components/contact/contact-card";
 import { ShareButton } from "@/components/shared/share-button";
 import { getPostBySlug, getPublishedPosts } from "@/lib/blog";
@@ -163,6 +164,10 @@ export default async function BlogPostPage({
             ))}
           </div>
         ) : null}
+
+        <FadeIn delay={0.25} className="mt-10">
+          <ResumeDownloadCta source={`blog:${post.slug}`} />
+        </FadeIn>
       </article>
 
       <ContactCard />
