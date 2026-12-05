@@ -288,6 +288,14 @@ export function websiteSchema() {
     creator: personStub(),
     copyrightHolder: personStub(),
     about: personStub(),
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteConfig.url}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
     hasPart: SITE_NAV_ITEMS.map((item) => ({
       "@type": "SiteNavigationElement" as const,
       "@id": `${siteConfig.url}${item.path}#navitem`,
@@ -930,5 +938,31 @@ export function storiesListSchema(stories: StoryListSchemaInput[]) {
         datePublished: story.datePublished,
       },
     })),
+  };
+}
+
+/** /search results page: a SearchResultsPage whose main entity is the list of matches. */
+export function searchResultsPageSchema(
+  query: string,
+  results: Array<{ name: string; path: string }>
+) {
+  const url = `${siteConfig.url}/search?q=${encodeURIComponent(query)}`;
+  return {
+    "@type": "SearchResultsPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: query ? `Search results for "${query}"` : "Search",
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: results.length,
+      itemListElement: results.map((r, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: r.name,
+        url: `${siteConfig.url}${r.path}`,
+      })),
+    },
   };
 }
